@@ -8,6 +8,7 @@ import { resultIdOf } from '../store/index.js';
 import { scoreForm, newDraft } from './scoreForm.js';
 import { resultTable, openResultEditor, statusBadge } from './resultEditor.js';
 import { timerDisplay } from './timerView.js';
+import { renderQuiz } from './quiz.js';
 
 const FINAL_LINE = 4; // 決勝 A 卓に入れる人数
 
@@ -29,6 +30,7 @@ export function renderTournament(ctx, tab) {
   if (tab === 'input') body.append(renderInput(ctx, me));
   else if (tab === 'rank') body.append(renderRank(ctx, me));
   else if (tab === 'settle') body.append(renderSettle(ctx, me));
+  else if (tab === 'quiz') body.append(renderQuiz(ctx, me));
   else if (tab === 'rules') body.append(renderRules(ctx));
   else body.append(renderHome(ctx, me));
 
@@ -45,7 +47,7 @@ export function renderTournament(ctx, tab) {
       isOwner && h('a', { class: 'btn small', href: `#/t/${t.id}/admin` }, '主催者'),
     ),
     body,
-    h('nav', { class: 'bottom-nav' }, nav('home', 'ホーム'), nav('input', '結果入力'), nav('rank', '全体順位'), nav('settle', '精算')),
+    h('nav', { class: 'bottom-nav participant-nav', 'aria-label': '参加者メニュー' }, nav('home', 'ホーム'), nav('input', '結果入力'), nav('rank', '全体順位'), nav('settle', '精算'), nav('quiz', 'クイズ')),
   );
 }
 

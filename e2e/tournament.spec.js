@@ -256,6 +256,53 @@ test.describe('大会作成', () => {
 });
 
 test.describe('参加者', () => {
+  test('5つ目のクイズタブで回答し、タブ移動や再読み込み後も進捗を保つ', async ({ page }) => {
+    const t = buildTournament();
+    await seed(page, { tournament: t, me: 'p1' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/#/t/${t.id}/quiz`);
+
+    const participantNav = page.getByRole('navigation', { name: '参加者メニュー' });
+    await expect(participantNav.getByRole('link')).toHaveCount(5);
+    await expect(participantNav.getByRole('link')).toHaveText(['ホーム', '結果入力', '全体順位', '精算', 'クイズ']);
+
+    await page.getByRole('button', { name: /役・ルールクイズ/ }).click();
+    await expect(page.getByRole('heading', { name: '門前で、異なる牌を2枚ずつ7組そろえる役は？' })).toBeVisible();
+    await page.getByRole('button', { name: /対々和/ }).click();
+    await expect(page.getByRole('heading', { name: '不正解' })).toBeVisible();
+    await expect(page.getByText('正解：七対子')).toBeVisible();
+    await expect(page.getByText(/7種類の対子をそろえる門前限定の2翻役/)).toBeVisible();
+
+    // 別タブへ移動して戻っても、回答と解説が残る
+    await participantNav.getByRole('link', { name: 'ホーム' }).click();
+    await page.getByRole('navigation', { name: '参加者メニュー' }).getByRole('link', { name: 'クイズ' }).click();
+    await expect(page.getByRole('heading', { name: '不正解' })).toBeVisible();
+
+    // 再読み込みでも、この端末に保存した進捗から再開する
+    await page.reload();
+    await expect(page.getByRole('heading', { name: '不正解' })).toBeVisible();
+    await page.getByRole('button', { name: '‹ 種類を選ぶ' }).click();
+    await page.getByRole('button', { name: /待ち牌当て/ }).click();
+    await expect(page.locator('.mahjong-tile')).toHaveCount(13);
+    expect(await page.locator('.mahjong-hand').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.getByRole('button', { name: /5索・8索/ }).click();
+    await expect(page.getByRole('heading', { name: '正解！' })).toBeVisible();
+  });
+
+  test('全回戦の終了後もクイズを開ける', async ({ page }) => {
+    const t = buildTournament({ id: 'finished' });
+    t.data.schedule['7'] = [
+      { label: 'A', players: ['p1', 'p2', 'p3', 'p4'] },
+      { label: 'B', players: ['p5', 'p6', 'p7', 'p8'] },
+    ];
+    await seed(page, { tournament: t, results: resultsFor(t, [1, 2, 3, 4, 5, 6, 7]), me: 'p1' });
+    await page.goto(`/#/t/${t.id}/quiz`);
+
+    await expect(page.getByRole('heading', { name: '麻雀クイズ' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /役・ルールクイズ/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /待ち牌当て/ })).toBeVisible();
+  });
+
   test('名前を選ぶと自分の卓が出て、結果を入力するとポイントと順位が出る', async ({ page }) => {
     const t = buildTournament();
     await seed(page, { tournament: t });
