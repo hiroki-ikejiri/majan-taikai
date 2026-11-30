@@ -267,11 +267,11 @@ test.describe('参加者', () => {
     await expect(participantNav.getByRole('link')).toHaveText(['ホーム', '結果入力', '全体順位', '精算', 'クイズ']);
 
     await page.getByRole('button', { name: /役・ルールクイズ/ }).click();
-    await expect(page.getByRole('heading', { name: '門前で、異なる牌を2枚ずつ7組そろえる役は？' })).toBeVisible();
-    await page.getByRole('button', { name: /対々和/ }).click();
+    await expect(page.getByRole('heading', { name: '子の40符3翻をロン。積み棒・供託なしの点数は？' })).toBeVisible();
+    await page.getByRole('button', { name: /3,900点/ }).click();
     await expect(page.getByRole('heading', { name: '不正解' })).toBeVisible();
-    await expect(page.getByText('正解：七対子')).toBeVisible();
-    await expect(page.getByText(/7種類の対子をそろえる門前限定の2翻役/)).toBeVisible();
+    await expect(page.getByText('正解：5,200点')).toBeVisible();
+    await expect(page.getByText(/40符3翻の基本点/)).toBeVisible();
 
     // 別タブへ移動して戻っても、回答と解説が残る
     await participantNav.getByRole('link', { name: 'ホーム' }).click();
@@ -285,7 +285,7 @@ test.describe('参加者', () => {
     await page.getByRole('button', { name: /待ち牌当て/ }).click();
     await expect(page.locator('.mahjong-tile')).toHaveCount(13);
     expect(await page.locator('.mahjong-hand').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.getByRole('button', { name: /5索・8索/ }).click();
+    await page.getByRole('button', { name: /^A 2萬・5萬$/ }).click();
     await expect(page.getByRole('heading', { name: '正解！' })).toBeVisible();
   });
 

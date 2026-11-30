@@ -2,7 +2,7 @@
 import { h } from '../ui.js';
 import { QUIZ_CATEGORIES, QUIZ_QUESTIONS } from '../data/quizData.js';
 
-const VERSION = 1;
+const VERSION = 2;
 
 export const quizProgressKey = (tid, playerId) => `majan-quiz-${VERSION}-${tid}-${playerId}`;
 
