@@ -2,7 +2,7 @@
 //
 //   #/                       主催者トップ
 //   #/new                    大会作成
-//   #/t/{id}[/{tab}]         参加者画面（home / input / rank / settle / rules）
+//   #/t/{id}[/{tab}]         参加者画面（home / input / rank / settle / quiz / rules）
 //   #/t/{id}/admin[/{tab}]   主催者画面（progress / settings / share / settle）
 import { h, toast, errorText } from './ui.js';
 import { loadStore } from './store/index.js';
